@@ -203,7 +203,7 @@ def main():
             if event.type == pygame.QUIT:
                 run = False
 
-        SCREEN.fill((255, 255, 255))
+        SCREEN.fill((0, 255, 0))
         userInput = pygame.key.get_pressed()
 
         player.draw(SCREEN)
