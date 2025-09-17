@@ -1,0 +1,11 @@
+# Ignore lecture files
+*.pptx
+*.ipynb
+
+# Ignore images directory
+/images/
+
+# System files
+.DS_Store
+__pycache__/
+*.pyc
