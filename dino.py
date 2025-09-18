@@ -80,10 +80,13 @@ class Dinosaur:
             self.dino_duck = False
             self.dino_run = False
             self.dino_jump = True
-        elif userInput[pygame.K_DOWN] and not self.dino_jump:
-            self.dino_duck = True
-            self.dino_run = False
-            self.dino_jump = False
+        elif userInput[pygame.K_DOWN]:
+            if self.dino_jump:
+                self.jump_vel = -self.JUMP_VEL  # Fast fall when pressing down while jumping
+            else:
+                self.dino_duck = True
+                self.dino_run = False
+                self.dino_jump = False
         elif not (self.dino_jump or userInput[pygame.K_DOWN]):
             self.dino_duck = False
             self.dino_run = True
@@ -221,77 +224,92 @@ def main():
             x_pos_bg = 0
         x_pos_bg -= game_speed
 
-    while run:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
+    try:
+        while run:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    run = False
+                    return
+
+            try:
+                SCREEN.fill((0, 255, 0))
+                userInput = pygame.key.get_pressed()
+
+                player.draw(SCREEN)
+                player.update(userInput)
+
+                if len(obstacles) == 0:
+                    if random.randint(0, 2) == 0:
+                        obstacles.append(SmallCactus(SMALL_CACTUS))
+                    elif random.randint(0, 2) == 1:
+                        obstacles.append(LargeCactus(LARGE_CACTUS))
+                    elif random.randint(0, 2) == 2:
+                        obstacles.append(Bird(BIRD))
+
+                for obstacle in obstacles:
+                    obstacle.draw(SCREEN)
+                    obstacle.update()
+                    if player.dino_rect.colliderect(obstacle.rect):
+                        pygame.time.delay(2000)
+                        death_count += 1
+                        menu(death_count)
+
+                background()
+
+                cloud.draw(SCREEN)
+                cloud.update()
+
+                score()
+
+                clock.tick(30)
+                pygame.display.update()
+            except pygame.error:
                 run = False
-
-        SCREEN.fill((0, 255, 0))
-        userInput = pygame.key.get_pressed()
-
-        player.draw(SCREEN)
-        player.update(userInput)
-
-        if len(obstacles) == 0:
-            if random.randint(0, 2) == 0:
-                obstacles.append(SmallCactus(SMALL_CACTUS))
-            elif random.randint(0, 2) == 1:
-                obstacles.append(LargeCactus(LARGE_CACTUS))
-            elif random.randint(0, 2) == 2:
-                obstacles.append(Bird(BIRD))
-
-        for obstacle in obstacles:
-            obstacle.draw(SCREEN)
-            obstacle.update()
-            if player.dino_rect.colliderect(obstacle.rect):
-                pygame.time.delay(2000)
-                death_count += 1
-                menu(death_count)
-
-        background()
-
-        cloud.draw(SCREEN)
-        cloud.update()
-
-        score()
-
-        clock.tick(30)
-        pygame.display.update()
-
+                return
+    finally:
+        pygame.quit()
 
 def menu(death_count):
     global points, high_score
     run = True
-    while run:
-        SCREEN.fill((255, 255, 255))
-        font = pygame.font.Font('freesansbold.ttf', 30)
+    try:
+        while run:
+            try:
+                SCREEN.fill((255, 255, 255))
+                font = pygame.font.Font('freesansbold.ttf', 30)
 
-        if death_count == 0:
-            text = font.render("Press any Key to Start", True, (0, 0, 0))
-        elif death_count > 0:
-            text = font.render("Press any Key to Restart", True, (0, 0, 0))
-            score = font.render("Your Score: " + str(points), True, (0, 0, 0))
-            high_score_text = font.render("High Score: " + str(high_score), True, (0, 0, 0))
-            
-            scoreRect = score.get_rect()
-            scoreRect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 50)
-            high_score_rect = high_score_text.get_rect()
-            high_score_rect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 100)
-            
-            SCREEN.blit(score, scoreRect)
-            SCREEN.blit(high_score_text, high_score_rect)
-            
-        textRect = text.get_rect()
-        textRect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
-        SCREEN.blit(text, textRect)
-        SCREEN.blit(RUNNING[0], (SCREEN_WIDTH // 2 - 20, SCREEN_HEIGHT // 2 - 140))
-        pygame.display.update()
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
+                if death_count == 0:
+                    text = font.render("Press any Key to Start", True, (0, 0, 0))
+                elif death_count > 0:
+                    text = font.render("Press any Key to Restart", True, (0, 0, 0))
+                    score = font.render("Your Score: " + str(points), True, (0, 0, 0))
+                    high_score_text = font.render("High Score: " + str(high_score), True, (0, 0, 0))
+                    
+                    scoreRect = score.get_rect()
+                    scoreRect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 50)
+                    high_score_rect = high_score_text.get_rect()
+                    high_score_rect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 100)
+                    
+                    SCREEN.blit(score, scoreRect)
+                    SCREEN.blit(high_score_text, high_score_rect)
+                    
+                textRect = text.get_rect()
+                textRect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+                SCREEN.blit(text, textRect)
+                SCREEN.blit(RUNNING[0], (SCREEN_WIDTH // 2 - 20, SCREEN_HEIGHT // 2 - 140))
+                pygame.display.update()
+
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        run = False
+                        return
+                    if event.type == pygame.KEYDOWN:
+                        main()
+            except pygame.error:
                 run = False
-            if event.type == pygame.KEYDOWN:
-                main()
+                return
+    finally:
+        pygame.quit()
 
 
 menu(death_count=0)
