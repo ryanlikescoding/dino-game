@@ -8,6 +8,20 @@ SCREEN_HEIGHT = 600
 SCREEN_WIDTH = 1100
 SCREEN = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
+# High Score Functions
+def load_high_score():
+    try:
+        with open('high_score.txt', 'r') as file:
+            return int(file.read())
+    except:
+        return 0
+
+def save_high_score(score):
+    with open('high_score.txt', 'w') as file:
+        file.write(str(score))
+
+# Load high score at startup
+high_score = load_high_score()
 
 RUNNING = [pygame.image.load(os.path.join("Assets/Dino", "DinoRun1.png")),
            pygame.image.load(os.path.join("Assets/Dino", "DinoRun2.png"))]
@@ -178,15 +192,24 @@ def main():
     death_count = 0
 
     def score():
-        global points, game_speed
+        global points, game_speed, high_score
         points += 1
         if points % 200 == 0:
             game_speed += 1
+
+        if points > high_score:
+            high_score = points
+            save_high_score(high_score)
 
         text = font.render("Points: " + str(points), True, (0, 0, 0))
         textRect = text.get_rect()
         textRect.center = (1000, 40)
         SCREEN.blit(text, textRect)
+
+        high_score_text = font.render("High Score: " + str(high_score), True, (0, 0, 0))
+        high_score_rect = high_score_text.get_rect()
+        high_score_rect.center = (1000, 80)
+        SCREEN.blit(high_score_text, high_score_rect)
 
     def background():
         global x_pos_bg, y_pos_bg
@@ -237,7 +260,7 @@ def main():
 
 
 def menu(death_count):
-    global points
+    global points, high_score
     run = True
     while run:
         SCREEN.fill((255, 255, 255))
@@ -248,9 +271,16 @@ def menu(death_count):
         elif death_count > 0:
             text = font.render("Press any Key to Restart", True, (0, 0, 0))
             score = font.render("Your Score: " + str(points), True, (0, 0, 0))
+            high_score_text = font.render("High Score: " + str(high_score), True, (0, 0, 0))
+            
             scoreRect = score.get_rect()
             scoreRect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 50)
+            high_score_rect = high_score_text.get_rect()
+            high_score_rect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 100)
+            
             SCREEN.blit(score, scoreRect)
+            SCREEN.blit(high_score_text, high_score_rect)
+            
         textRect = text.get_rect()
         textRect.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
         SCREEN.blit(text, textRect)
